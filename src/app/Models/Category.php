@@ -9,7 +9,7 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'description', 'icon'];
+    protected $fillable = ['name', 'slug', 'description', 'icon', 'image_url'];
 
     public function products()
     {

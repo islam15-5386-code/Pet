@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class ProductManagementService
 {
@@ -20,8 +21,9 @@ class ProductManagementService
 
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
-                $q->where('name', 'ilike', "%{$filters['search']}%")
-                  ->orWhere('description', 'ilike', "%{$filters['search']}%");
+                $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $q->where('name', $op, "%{$filters['search']}%")
+                  ->orWhere('description', $op, "%{$filters['search']}%");
             });
         }
 
@@ -47,8 +49,14 @@ class ProductManagementService
      */
     public function create(array $data): Product
     {
+        if (array_key_exists('is_active', $data)) {
+            $data['is_available'] = (bool) $data['is_active'];
+            unset($data['is_active']);
+        }
         $data['slug']         = $this->generateUniqueSlug($data['name']);
-        $data['images']       = [];
+        $data['sku']          = $data['sku'] ?? $this->generateUniqueSku($data['name']);
+        $data['images']       = !empty($data['image_url']) ? [$data['image_url']] : [];
+        unset($data['image_url']);
         $data['is_available'] = $data['is_available'] ?? true;
 
         return Product::create($data);
@@ -59,9 +67,19 @@ class ProductManagementService
      */
     public function update(Product $product, array $data): Product
     {
+        if (array_key_exists('is_active', $data)) {
+            $data['is_available'] = (bool) $data['is_active'];
+            unset($data['is_active']);
+        }
         if (!empty($data['name']) && $data['name'] !== $product->name) {
             $data['slug'] = $this->generateUniqueSlug($data['name'], $product->id);
         }
+        if (!empty($data['image_url'])) {
+            $images = $product->images ?? [];
+            array_unshift($images, $data['image_url']);
+            $data['images'] = array_values(array_unique($images));
+        }
+        unset($data['image_url']);
 
         $product->update($data);
 
@@ -159,5 +177,22 @@ class ProductManagementService
         }
 
         return $slug;
+    }
+
+    private function generateUniqueSku(string $name): string
+    {
+        $base = strtoupper(Str::slug($name, ''));
+        if ($base === '') {
+            $base = 'PETITEM';
+        }
+        $base = Str::limit($base, 18, '');
+        $attempt = 0;
+        do {
+            $attempt++;
+            $suffix = strtoupper(Str::random(8));
+            $sku = "{$base}-{$suffix}";
+        } while (Product::withTrashed()->where('sku', $sku)->exists() && $attempt < 20);
+
+        return $sku;
     }
 }

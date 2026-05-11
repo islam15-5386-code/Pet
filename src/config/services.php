@@ -48,4 +48,8 @@ return [
         'redirect'      => env('FACEBOOK_REDIRECT_URI', '/api/auth/social/facebook/callback'),
     ],
 
+    'ai_service' => [
+        'url' => env('AI_SERVICE_URL', 'http://127.0.0.1:8001'),
+    ],
+
 ];

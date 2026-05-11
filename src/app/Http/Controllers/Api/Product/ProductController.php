@@ -27,6 +27,7 @@ class ProductController extends Controller
                 'meta'     => [
                     'current_page' => $products->currentPage(),
                     'last_page'    => $products->lastPage(),
+                    'total_pages'  => $products->lastPage(),
                     'per_page'     => $products->perPage(),
                     'total'        => $products->total(),
                     'from'         => $products->firstItem(),
@@ -35,6 +36,7 @@ class ProductController extends Controller
                 // Echo back active filters so frontend can restore state
                 'filters' => [
                     'search'      => $request->search,
+                    'category'    => $request->category,
                     'category_id' => $request->category_id ? (int) $request->category_id : null,
                     'min_price'   => $request->min_price ? (float) $request->min_price : null,
                     'max_price'   => $request->max_price ? (float) $request->max_price : null,

@@ -28,6 +28,11 @@ class AuthService
      */
     public function login(string $email, string $password): array
     {
+        $userExists = User::where('email', $email)->exists();
+        if (!$userExists) {
+            throw new \Exception('No account found with this email. Please register first.', 401);
+        }
+
         if (!$token = auth('api')->attempt(['email' => $email, 'password' => $password])) {
             throw new \Exception('Invalid credentials.', 401);
         }

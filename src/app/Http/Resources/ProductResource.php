@@ -13,14 +13,21 @@ class ProductResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $primary = $this->resolvePrimaryImage();
         return [
             'id'             => $this->id,
             'name'           => $this->name,
             'slug'           => $this->slug,
             'price'          => number_format((float) $this->price, 2, '.', ''),
             'stock_quantity' => $this->stock_quantity,
+            'stock'          => $this->stock_quantity,
             'is_available'   => $this->is_available,
-            'primary_image'  => $this->resolvePrimaryImage(),
+            'primary_image'  => $primary,
+            'image_url'      => $primary,
+            'sku'            => $this->sku,
+            'brand'          => $this->brand,
+            'rating'         => (float) $this->rating,
+            'review_count'   => $this->review_count,
             'location'       => $this->location,
             'category'       => new CategoryResource($this->whenLoaded('category')),
             'created_at'     => $this->created_at?->toISOString(),

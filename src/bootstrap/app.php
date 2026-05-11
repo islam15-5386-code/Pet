@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         apiPrefix: 'api',
     )
+    ->withCommands([
+        \App\Console\Commands\SeedMarketplaceProductsCommand::class,
+        \App\Console\Commands\VerifyMarketplaceSeedCommand::class,
+    ])
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'auth.jwt' => JwtMiddleware::class,

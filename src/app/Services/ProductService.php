@@ -26,6 +26,10 @@ class ProductService
         // Category filter
         if (!empty($filters['category_id'])) {
             $query->byCategory((int) $filters['category_id']);
+        } elseif (!empty($filters['category'])) {
+            $query->whereHas('category', function ($q) use ($filters) {
+                $q->where('slug', $filters['category']);
+            });
         }
 
         // Price range
@@ -47,7 +51,8 @@ class ProductService
             default      => $query->latest(),
         };
 
-        $perPage = min((int) ($filters['per_page'] ?? 12), 48);
+        $requestedLimit = (int) ($filters['limit'] ?? $filters['per_page'] ?? 20);
+        $perPage = max(1, min($requestedLimit, 100));
 
         return $query->paginate($perPage);
     }

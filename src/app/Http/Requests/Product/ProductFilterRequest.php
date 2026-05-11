@@ -17,12 +17,14 @@ class ProductFilterRequest extends FormRequest
     {
         return [
             'search'      => ['sometimes', 'nullable', 'string', 'max:150'],
+            'category'    => ['sometimes', 'nullable', 'string', 'exists:categories,slug'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'min_price'   => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'max_price'   => ['sometimes', 'nullable', 'numeric', 'min:0', 'gte:min_price'],
             'location'    => ['sometimes', 'nullable', 'string', 'max:100'],
             'sort'        => ['sometimes', 'nullable', 'in:price_asc,price_desc,newest,oldest'],
-            'per_page'    => ['sometimes', 'nullable', 'integer', 'min:1', 'max:48'],
+            'per_page'    => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
+            'limit'       => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
         ];
     }
 

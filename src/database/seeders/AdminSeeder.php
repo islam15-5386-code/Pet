@@ -10,17 +10,21 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'admin@petmarketplace.com'],
+        $adminEmail = strtolower((string) env('ADMIN_EMAIL', 'admin@petmarketplace.com'));
+        $adminPassword = (string) env('ADMIN_PASSWORD', 'Admin@1234');
+        $adminName = (string) env('ADMIN_NAME', 'admin');
+
+        // Keep admin credentials consistent on every seed run.
+        User::updateOrCreate(
+            ['email' => $adminEmail],
             [
-                'name'      => 'Platform Admin',
-                'password'  => Hash::make('Admin@1234'),
-                'role'      => 'admin',
+                'name' => $adminName,
+                'password' => Hash::make($adminPassword),
+                'role' => 'admin',
                 'is_active' => true,
             ]
         );
 
-        $this->command->info('✅ Admin: admin@petmarketplace.com / Admin@1234');
-        $this->command->warn('   ⚠️  Change this password in production!');
+        $this->command->info("Admin ready: {$adminEmail} / {$adminPassword}");
     }
 }

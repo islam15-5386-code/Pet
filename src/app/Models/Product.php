@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Product extends Model
 {
@@ -13,12 +14,14 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'name', 'slug', 'description',
         'price', 'stock_quantity', 'images', 'location', 'is_available',
+        'brand', 'sku', 'rating', 'review_count',
     ];
 
     protected $casts = [
         'images'       => 'array',
         'price'        => 'decimal:2',
         'is_available' => 'boolean',
+        'rating'       => 'decimal:2',
     ];
 
     public function category()
@@ -36,6 +39,11 @@ class Product extends Model
         return $this->hasMany(CartItem::class);
     }
 
+    public function aiDescriptions()
+    {
+        return $this->hasMany(AiProductDescription::class);
+    }
+
     // ── Scopes ─────────────────────────────────────────────────────────────────
     public function scopeAvailable($query)
     {
@@ -45,8 +53,9 @@ class Product extends Model
     public function scopeSearch($query, string $term)
     {
         return $query->where(function ($q) use ($term) {
-            $q->where('name', 'ilike', "%{$term}%")
-              ->orWhere('description', 'ilike', "%{$term}%");
+            $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $q->where('name', $op, "%{$term}%")
+              ->orWhere('description', $op, "%{$term}%");
         });
     }
 
@@ -64,7 +73,8 @@ class Product extends Model
 
     public function scopeByLocation($query, string $location)
     {
-        return $query->where('location', 'ilike', "%{$location}%");
+        $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        return $query->where('location', $op, "%{$location}%");
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
